@@ -1,0 +1,16 @@
+node_modules
+/.turbo
+/.next
+/.vercel
+/dist
+/build
+pnpm-lock.yaml
+package-lock.json
+yarn.lock
+.env
+.env.*
+backend/prisma/dev.db
+backend/prisma/dev.db-journal
+backend/prisma/test.db
+backend/.env
+frontend/.env

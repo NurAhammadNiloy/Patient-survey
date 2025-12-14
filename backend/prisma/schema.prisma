@@ -1,0 +1,100 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum CaseStatus {
+  draft
+  submitted
+}
+
+enum QuestionType {
+  text
+  number
+  boolean
+  single_choice
+  multi_choice
+  datetime
+}
+
+enum ChatRole {
+  student
+  patient
+  system
+}
+
+model Case {
+  id          String          @id @default(uuid())
+  title       String
+  status      CaseStatus      @default(draft)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  answers     Answer[]
+  profile     PatientProfile?
+  chat        ChatMessage[]
+  scenarioId  String?
+  scenario    Scenario?       @relation(fields: [scenarioId], references: [id])
+}
+
+model Question {
+  id          String       @id
+  section     String
+  label       String
+  type        QuestionType
+  required    Boolean      @default(false)
+  optionsJson String?
+  helperText  String?
+  redFlagTag  String?
+  answers     Answer[]
+}
+
+model Answer {
+  id        String   @id @default(uuid())
+  caseId    String
+  questionId String
+  valueJson String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  case     Case     @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([caseId, questionId])
+}
+
+model PatientProfile {
+  id         String   @id @default(uuid())
+  caseId     String   @unique
+  profileJson String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  case Case @relation(fields: [caseId], references: [id], onDelete: Cascade)
+}
+
+model ChatMessage {
+  id        String   @id @default(uuid())
+  caseId    String
+  role      ChatRole
+  content   String
+  createdAt DateTime @default(now())
+
+  case Case @relation(fields: [caseId], references: [id], onDelete: Cascade)
+
+  @@index([caseId, createdAt])
+}
+
+model Scenario {
+  id          String   @id @default(uuid())
+  title       String
+  summary     String
+  profileJson String
+  personality String
+  createdAt   DateTime @default(now())
+
+  cases Case[]
+}
